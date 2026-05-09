@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<robot name="rrr_arm">
+
+  <material name="blue"><color rgba="0 0 0.8 1"/></material>
+  <material name="green"><color rgba="0 0.8 0 1"/></material>
+  <material name="orange"><color rgba="1 0.5 0 1"/></material>
+
+  <link name="world"/>
+
+  <link name="base_link">
+    <inertial><mass value="10.0"/><inertia ixx="0.1" ixy="0" ixz="0" iyy="0.1" iyz="0" izz="0.1"/></inertial>
+  </link>
+  <joint name="fixed_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+  </joint>
+
+  <link name="yaw_link">
+    <inertial><mass value="0.1"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
+  </link>
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="yaw_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/> 
+    <limit lower="-3.14" upper="3.14" effort="1000" velocity="5.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <link name="link1">
+    <visual>
+      <origin xyz="0.25 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.05" length="0.5"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <inertial><mass value="1.0"/><inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/></inertial>
+  </link>
+  <joint name="joint2" type="revolute">
+    <parent link="yaw_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/> 
+    <limit lower="-3.14" upper="3.14" effort="1000" velocity="5.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <link name="link2">
+    <visual>
+      <origin xyz="0.2 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.04" length="0.4"/></geometry>
+      <material name="green"/>
+    </visual>
+    <inertial><mass value="1.0"/><inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/></inertial>
+  </link>
+  <joint name="joint3" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0.5 0 0" rpy="0 0 0"/> 
+    <axis xyz="0 -1 0"/> 
+    <limit lower="-3.14" upper="3.14" effort="1000" velocity="5.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <link name="link3">
+    <visual>
+      <origin xyz="0.15 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.03" length="0.3"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <inertial><mass value="0.5"/><inertia ixx="0.005" ixy="0" ixz="0" iyy="0.005" iyz="0" izz="0.005"/></inertial>
+  </link>
+  <joint name="joint_fixed_tool" type="fixed">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0.4 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <param name="p_gain">200.0</param>
+      <param name="d_gain">10.0</param>
+    </joint>
+    <joint name="joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <param name="p_gain">200.0</param>
+      <param name="d_gain">10.0</param>
+    </joint>
+    <joint name="joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <param name="p_gain">200.0</param>
+      <param name="d_gain">10.0</param>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find rrr_arm_gazebo)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>
